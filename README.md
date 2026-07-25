@@ -35,13 +35,13 @@ cd demos
 cargo build --workspace
 ```
 
-| Crate | What you hear (or see) |
-|-------|------------------------|
+| Crate                                   | What you hear (or see)                                                                                                                                |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`rt-alloc-gate`](demos/rt-alloc-gate/) | A counting `#[global_allocator]` plus a test that fails if the render loop allocates. `cargo test -p rt-alloc-gate --features sabotage` turns it red. |
-| [`deadline-sine`](demos/deadline-sine/) | A 440 Hz sine that drops whole buffers on command — a missed deadline, live. |
-| [`comb-filter`](demos/comb-filter/) | White noise plus a copy of itself delayed ~1 ms: a delay *is* a filter. |
-| [`the-click`](demos/the-click/) | Renders the clean and glitched WAVs used in the cold open. |
-| [`shepard`](demos/shepard/) | Bonus: a Shepard–Risset glissando, a sound that rises forever. |
+| [`deadline-sine`](demos/deadline-sine/) | A 440 Hz sine that drops whole buffers on command — a missed deadline, live.                                                                          |
+| [`comb-filter`](demos/comb-filter/)     | White noise plus a copy of itself delayed ~1 ms: a delay _is_ a filter.                                                                               |
+| [`the-click`](demos/the-click/)         | Renders the clean and glitched WAVs used in the cold open.                                                                                            |
+| [`shepard`](demos/shepard/)             | Bonus: a Shepard–Risset glissando, a sound that rises forever.                                                                                        |
 
 The audio demos use [cpal](https://github.com/RustAudio/cpal) and assume an **f32** output
 device (the macOS default); they print the negotiated format and fail loudly if it isn't. The
