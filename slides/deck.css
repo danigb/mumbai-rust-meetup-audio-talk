@@ -1,0 +1,147 @@
+/* ============================================================================
+   deck.css — talk-specific layer on top of theme.css
+   Stage + navigation + a few components the shared theme doesn't have
+   (code panels, roadmap, flow boxes, waveform/spectrogram).
+   Everything inside a .slide uses cqw so it scales with the 16:9 canvas.
+   ============================================================================ */
+
+/* ===== full-screen stage: center the active 16:9 slide, hide the rest ===== */
+html, body { height:100%; margin:0; }
+body { background:#0c0c0e; overflow:hidden; -webkit-font-smoothing:antialiased; }
+[data-theme="dark"] body { background:#000; }
+
+.deck { height:100vh; display:grid; place-items:center; }
+.slide { display:none; width:min(100vw, 177.78vh); box-shadow:0 1.2vh 6vh rgba(0,0,0,.5); }
+.slide.active { display:block; }
+
+.progress { position:fixed; top:0; left:0; height:4px; width:0; background:var(--orange-ac); z-index:60; transition:width .25s ease; }
+.hud  { position:fixed; bottom:12px; right:16px; z-index:60; font-family:var(--f-mono); font-weight:700; font-size:12px; letter-spacing:.1em; color:#8a8a8a; }
+.helpbar { position:fixed; bottom:12px; left:16px;  z-index:60; font-family:var(--f-mono); font-size:10px; letter-spacing:.06em; color:#6a6a6a; }
+
+/* ===== overview grid (press o) ===== */
+body.overview .deck { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:14px; place-items:stretch; height:100vh; overflow-y:auto; padding:18px; }
+body.overview .slide { display:block; width:100%; box-shadow:0 2px 10px rgba(0,0,0,.4);
+  cursor:pointer; outline:3px solid transparent; border-radius:6px; }
+body.overview .slide.active { outline-color:var(--blue-ac); }
+body.overview .progress, body.overview .hud, body.overview .helpbar { display:none; }
+
+/* ===== per-slide accent — set on .slide, drives eyebrow / rule / accents ===== */
+.slide.acc-orange  { --accent:var(--orange-ac); }
+.slide.acc-blue    { --accent:var(--blue-ac); }
+.slide.acc-magenta { --accent:var(--magenta-ac); }
+.slide.acc-green   { --accent:var(--green-ac); }
+.slide .t-eyebrow { color:var(--accent, var(--blue-ac)); }
+.rule { background:var(--accent, var(--blue-ac)); }
+
+/* ===== big section title block (the "Crime scene" header) ===== */
+.head { flex:none; }
+.head .t-section { margin-top:.4cqw; }
+.head .rule { margin-top:1.1cqw; }
+.gap { flex:1 1 auto; }
+
+/* ===== big statements & the hero word ===== */
+.statement { font-family:var(--f-display); font-weight:700; font-size:5.4cqw; line-height:1.02;
+  letter-spacing:-0.03cqw; color:var(--tx); max-width:22ch; }
+.statement .ac { color:var(--accent, var(--orange-ac)); }
+.mega { font-family:var(--f-display); font-weight:700; font-size:15cqw; line-height:.82;
+  letter-spacing:-0.06cqw; color:var(--accent, var(--orange-ac)); }
+
+.lead { font-family:var(--f-body); font-weight:400; font-size:1.75cqw; line-height:1.5;
+  color:var(--tx-2); max-width:52ch; margin-top:1.4cqw; }
+.lead b { color:var(--tx); font-weight:600; }
+.lead .ac { color:var(--accent, var(--blue-ac)); font-weight:600; }
+.lead code, code.k { font-family:var(--f-mono); font-weight:700; font-size:.9em;
+  background:var(--blue-tint); color:var(--blue-ac); padding:.1cqw .5cqw; border-radius:5px; }
+.kick { font-family:var(--f-mono); font-weight:700; font-size:1.15cqw; letter-spacing:.1cqw;
+  text-transform:uppercase; color:var(--tx-3); }
+
+/* ===== code panel — dark terminal on the white canvas ===== */
+.code { background:#14100c; color:#f2ede4; border-radius:var(--r-md); border:1px solid var(--ui);
+  font-family:var(--f-mono); font-size:1.55cqw; line-height:1.8; padding:1.4cqw 0;
+  overflow:hidden; box-shadow:0 .8cqw 0 rgba(0,0,0,.10); }
+[data-theme="dark"] .code { background:#0b0908; }
+.code .bar { display:flex; align-items:center; gap:.6cqw; padding:0 1.8cqw 1cqw;
+  font-size:.85cqw; letter-spacing:.16cqw; text-transform:uppercase; color:#b7b0a6; }
+.code .bar i { width:.75cqw; height:.75cqw; border-radius:50%; background:#4a4640; }
+.code .bar i:first-child { background:var(--orange); }
+.code .bar .fn { margin-left:.4cqw; }
+.code .cl { display:block; white-space:pre; padding:0 1.9cqw; }
+.code .cl.dim { opacity:.36; }
+.code .cl.hl { background:color-mix(in srgb, #ff7a1a 26%, transparent); box-shadow:inset .3cqw 0 0 #ff7a1a; }
+.code .cm { color:#a99; }
+.code .ok  { color:#7ee787; }
+.code .bad { color:#ff7b72; }
+
+/* ===== roadmap ===== */
+.plan { display:flex; flex-direction:column; gap:1.5cqw; }
+.plan .row { display:flex; align-items:baseline; gap:1.6cqw; font-family:var(--f-display);
+  font-weight:600; font-size:2.7cqw; color:var(--tx); }
+.plan .row .n { font-family:var(--f-mono); font-weight:700; color:var(--accent, var(--blue-ac));
+  font-size:.72em; min-width:1.6em; }
+.plan .row.opt { opacity:.5; }
+.plan .row.opt .n { color:var(--magenta-ac); }
+.plan .row .tag { font-family:var(--f-mono); font-weight:700; font-size:.42em; letter-spacing:.14cqw;
+  text-transform:uppercase; color:var(--magenta-ac); align-self:center; }
+.plan hr { width:100%; border:0; border-top:.14cqw dashed var(--ui); margin:.2cqw 0; }
+
+/* ===== flow diagrams (boxes + arrows), pure CSS ===== */
+.flow { display:flex; align-items:center; gap:1.6cqw; flex-wrap:wrap; }
+.flowrow { display:flex; align-items:center; gap:1.6cqw; margin:1cqw 0; flex-wrap:wrap; }
+.box { border:1px solid var(--ui); border-top:.45cqw solid var(--accent, var(--blue-ac));
+  border-radius:var(--r-md); background:var(--white); padding:1.4cqw 1.9cqw;
+  font-family:var(--f-display); font-weight:600; font-size:1.9cqw; color:var(--tx); text-align:center; }
+.box .bk { display:block; font-family:var(--f-mono); font-weight:700; font-size:.58em;
+  letter-spacing:.1cqw; text-transform:uppercase; color:var(--accent, var(--blue-ac)); margin-bottom:.5cqw; }
+.box.nums { font-family:var(--f-mono); font-weight:400; color:var(--tx-2); font-size:1.6cqw; }
+.box b { color:var(--accent, var(--orange-ac)); }
+.arrow { color:var(--accent, var(--blue-ac)); font-family:var(--f-display); font-weight:700;
+  font-size:2.6cqw; line-height:1; text-align:center; }
+.arrow .lbl { display:block; font-family:var(--f-mono); font-weight:700; font-size:.36em;
+  letter-spacing:.08cqw; text-transform:uppercase; color:var(--tx-3); margin-top:.3cqw; }
+
+/* ===== two-column compare (helps / alone) ===== */
+.cmp { display:flex; gap:4cqw; }
+.cmp .side { flex:1; }
+.cmp .side h3 { font-family:var(--f-display); font-weight:700; font-size:2.3cqw; margin-bottom:1cqw; }
+.cmp .help  h3 { color:var(--blue-ac); }
+.cmp .alone h3 { color:var(--orange-ac); }
+.cmp ul { list-style:none; display:flex; flex-direction:column; gap:1cqw; }
+.cmp li { display:flex; gap:1cqw; align-items:baseline; font-size:1.7cqw; color:var(--tx-2); line-height:1.3; }
+.cmp li b { font-family:var(--f-mono); font-weight:700; font-size:.85em; }
+.cmp .help li b  { color:var(--blue-ac); }
+.cmp .alone li b { color:var(--orange-ac); }
+
+/* ===== chips (slide 2 role list) ===== */
+.chips { display:flex; flex-wrap:wrap; gap:1cqw; max-width:64cqw; }
+.chip { font-family:var(--f-mono); font-weight:700; font-size:1.2cqw; letter-spacing:.03cqw;
+  border:.16cqw solid var(--blue-ac); color:var(--blue-ac); padding:.6cqw 1.2cqw; border-radius:999px; }
+
+/* ===== fake waveform + spectrogram (no images) ===== */
+.viz { display:flex; gap:2.4cqw; align-items:stretch; }
+.vizcard { flex:1; border:1px solid var(--ui); border-radius:var(--r-md); overflow:hidden;
+  background:#14100c; display:flex; flex-direction:column; }
+.vizcard .vh { font-family:var(--f-mono); font-weight:700; font-size:1cqw; letter-spacing:.14cqw;
+  text-transform:uppercase; color:#c7c9ce; background:#111417; padding:.8cqw 1.4cqw; }
+.wave { flex:1; display:flex; align-items:center; justify-content:center; gap:.22cqw;
+  padding:1.6cqw; height:22cqw; }
+.wave i { width:.36cqw; background:var(--orange); border-radius:2px; display:inline-block; }
+.spec { flex:1; display:grid; grid-template-columns:repeat(24,1fr); gap:2px; padding:1.2cqw; }
+.spec i { border-radius:2px; }
+
+/* ===== DEMO time — black interlude slides ===== */
+.slide.demo { background:#0b0b0d; }
+[data-theme="dark"] .slide.demo { background:#0b0b0d; }
+.slide.demo .t-eyebrow { color:var(--orange-ac); }
+.slide.demo .demo-word { font-family:var(--f-display); font-weight:700; font-size:6.5cqw;
+  line-height:.95; letter-spacing:-0.05cqw; color:#f4f1ec; margin-top:.8cqw; }
+.slide.demo .lead { color:#a8a29a; }
+.slide.demo .kick { color:#8a857e; }
+.slide.demo .code { border-color:#26221e; box-shadow:none; }
+
+/* ===== chrome footer tweaks ===== */
+.chrome .t-chrome { letter-spacing:.02cqw; }
+
+@media (max-width:760px) {
+  .cmp, .viz { flex-direction:column; }
+}

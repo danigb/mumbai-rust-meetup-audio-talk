@@ -1,0 +1,164 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* ============================================================================
+   invideo presentation theme — shared by every slide file.
+   Link this once: <link rel="stylesheet" href="theme.css"> (or ../theme.css).
+   White canvas · bold Space Grotesk · bold ink-derived hues · projector-tuned.
+   Slides are authored on a 1920×1080 (16:9) canvas; all type is in `cqw`
+   (1cqw = 1% of slide width) so it scales to any screen size automatically.
+   ============================================================================ */
+
+:root {
+  --white:#FFFFFF;
+  --tx:#101214; --tx-2:#27292D; --tx-3:#5C5E61;       /* near-black / body / muted */
+  --ui:#E0E1E4;                                        /* hairline */
+  /* bold hues — field (vivid) · accent (on white, a touch deeper) · tint */
+  --blue:#0058BF;    --blue-ac:#0052B9;    --blue-tint:#E5F3FF;
+  --magenta:#AC1B6E; --magenta-ac:#A51069; --magenta-tint:#FFE9F4;
+  --green:#008A39;   --green-ac:#008130;   --green-tint:#E0FAE4;
+  --orange:#D46600;  --orange-ac:#B55000;  --orange-tint:#FFEBD6;
+  --purple:#6646B7;  --purple-ac:#6040B0;  --purple-tint:#F2EEFF;
+  --r-sm:8px; --r-md:14px; --r-lg:20px;
+  --f-display:"Space Grotesk","Inter",ui-sans-serif,system-ui;
+  --f-body:"Inter",ui-sans-serif,Arial,system-ui;
+  --f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+
+/* ===== Standalone slide page — open any slides/*.html on its own to preview/edit.
+   Centers the 16:9 slide and fills the window; cqw text scales to fit. ===== */
+html, body { height:100%; }
+.slide-page { height:100vh; overflow:hidden; display:grid; place-items:center; background:#0c0c0e; -webkit-font-smoothing:antialiased; }
+.slide-page .slide { width:min(100vw, 177.78vh); aspect-ratio:16/9; border:0; border-radius:0; }
+
+/* ===== The slide frame ===== */
+.slide {
+  container-type:inline-size;
+  width:100%; aspect-ratio:16/9;
+  position:relative; overflow:hidden;
+  background:var(--white); color:var(--tx-2);
+  font-family:var(--f-body); line-height:1.5;
+  --pad:5cqw;
+}
+.slide .safe { position:absolute; inset:var(--pad); display:flex; flex-direction:column; z-index:2; }
+.slide .safe.center { justify-content:center; }
+
+/* ===== Type roles (cqw — tuned for a laptop / Google Meet screen-share,
+   NOT a projector. Keep these compact; slides are read in a browser window. ===== */
+.t-title    { font-family:var(--f-display); font-weight:700; font-size:5cqw;    line-height:1.0;  letter-spacing:-0.04cqw; color:var(--tx); }
+.t-section  { font-family:var(--f-display); font-weight:700; font-size:3.9cqw;  line-height:1.0;  letter-spacing:-0.03cqw; color:var(--tx); }
+.t-headline { font-family:var(--f-display); font-weight:700; font-size:2.9cqw;  line-height:1.08; letter-spacing:-0.02cqw; color:var(--tx); }
+.t-subhead  { font-family:var(--f-display); font-weight:500; font-size:1.75cqw; line-height:1.25; letter-spacing:-0.01cqw; color:var(--tx-2); }
+.t-metric   { font-family:var(--f-display); font-weight:700; font-size:6.6cqw;  line-height:0.95; letter-spacing:-0.06cqw; color:var(--blue-ac); }
+.t-lead     { font-family:var(--f-body); font-weight:400; font-size:1.85cqw; line-height:1.45; color:var(--tx-2); }
+.t-body     { font-family:var(--f-body); font-weight:400; font-size:1.65cqw; line-height:1.5;  color:var(--tx-2); }
+.t-caption  { font-family:var(--f-body); font-weight:500; font-size:1.35cqw; line-height:1.45; color:var(--tx-3); }
+.t-eyebrow  { font-family:var(--f-mono); font-weight:700; font-size:1.3cqw;  line-height:1.3;  letter-spacing:0.12cqw; text-transform:uppercase; color:var(--blue-ac); }
+.t-chrome   { font-family:var(--f-body); font-weight:500; font-size:1.2cqw; color:var(--tx-3); }
+
+/* bold rule under a headline */
+.rule { height:0.6cqw; width:11cqw; border-radius:999px; }
+
+/* section-divider: color lives in the TYPE, never the background */
+.div-blue    .t-section, .div-blue    .t-eyebrow { color:var(--blue-ac); }
+.div-magenta .t-section, .div-magenta .t-eyebrow { color:var(--magenta-ac); }
+.div-green   .t-section, .div-green   .t-eyebrow { color:var(--green-ac); }
+.div-orange  .t-section, .div-orange  .t-eyebrow { color:var(--orange-ac); }
+.div-purple  .t-section, .div-purple  .t-eyebrow { color:var(--purple-ac); }
+
+/* running chrome: wordmark + slide number. Flows to the bottom of the .safe
+   flex column (margin-top:auto) so it reserves its own space and can never be
+   overlapped by content above it. */
+.chrome { margin-top:auto; padding-top:1.4cqw; display:flex; align-items:center; justify-content:space-between; z-index:2; }
+
+/* pill CTA (deep fill + light text) */
+.cta { display:inline-flex; align-self:flex-start; background:var(--blue-ac); color:#fff; font-family:var(--f-body); font-weight:600; font-size:1.85cqw; padding:1.1cqw 2.4cqw; border-radius:999px; }
+
+/* catalog columns — hairline dividers + bold colored index, NO grey fill */
+.cols { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+.col  { padding:0 2.4cqw; border-left:1px solid var(--ui); }
+.col:first-child { padding-left:0; border-left:0; }
+.col .idx { font-family:var(--f-display); font-weight:700; font-size:2.6cqw; line-height:1; }
+.col .ct  { font-family:var(--f-display); font-weight:700; font-size:1.9cqw; color:var(--tx); margin:0.8cqw 0 0.9cqw; }
+.col ul   { list-style:none; display:flex; flex-direction:column; gap:0.7cqw; }
+.col li   { font-size:1.5cqw; color:var(--tx-2); display:flex; gap:0.6cqw; }
+.col li::before { content:"—"; color:currentColor; opacity:0.45; }
+
+/* split layout + media placeholder (white, accent top-bar — no grey pane) */
+.row2 { display:grid; grid-template-columns:7fr 5fr; gap:3cqw; flex:1; align-items:center; }
+.mediaframe { position:relative; border:1px solid var(--ui); border-top:0.5cqw solid var(--blue-ac); border-radius:var(--r-sm); background:var(--white); display:flex; align-items:center; justify-content:center; }
+.mediaframe span { font-family:var(--f-mono); font-size:1.5cqw; color:var(--tx-3); }
+
+/* full-bleed image slide */
+.img-full { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+.img-cap  { position:absolute; left:5cqw; bottom:5cqw; z-index:2; background:var(--tx); color:#fff; font-family:var(--f-body); font-weight:600; font-size:1.95cqw; padding:1cqw 1.8cqw; border-radius:var(--r-sm); }
+
+/* oversized opening quote mark */
+.bigquote { font-family:var(--f-display); font-weight:700; font-size:7cqw; line-height:1; color:var(--blue-ac); }
+
+/* brand lockup (filled by theme.js into [data-lockup]) */
+.lockup { display:inline-flex; align-items:center; gap:0.5em; color:var(--tx); }
+
+/* ===== "How we work" section — warm paper + teal, so the slides wear the
+   telemetry reports' own skin. Deliberate, section-scoped exception to the
+   white canvas; paper stays light enough for the projector. ===== */
+:root { --paper:#F7F3EA; --teal:#0C6E6E; --teal-ac:#0A5E5E; --teal-tint:#E2F1F0; }
+.slide.paper { background:var(--paper); }
+.div-teal .t-section, .div-teal .t-eyebrow, .div-teal .t-metric { color:var(--teal-ac); }
+.slide.paper .mediaframe { background:var(--white); }
+.div-teal .mediaframe { border-top-color:var(--teal-ac); }
+
+/* ===== Skeleton / TODO helpers — used ONLY by unbuilt placeholder slides.
+   When a slide is built, remove its `todo` class, the .todo-badge, and the
+   .todo-notes list. These styles touch nothing on finished slides. ===== */
+.slide.todo::after { content:""; position:absolute; inset:1.2cqw; border:0.3cqw dashed var(--orange-ac);
+                     border-radius:8px; pointer-events:none; z-index:3; }
+.todo-badge { position:absolute; top:3cqw; right:3cqw; z-index:4; font-family:var(--f-mono); font-weight:700;
+              font-size:1.4cqw; letter-spacing:0.14cqw; text-transform:uppercase; color:#fff;
+              background:var(--orange-ac); padding:0.5cqw 1.2cqw; border-radius:999px; }
+.todo-notes { list-style:none; margin-top:2.2cqw; display:flex; flex-direction:column; gap:0.9cqw; max-width:86%; }
+.todo-notes li { font-family:var(--f-body); font-weight:400; font-size:2.05cqw; line-height:1.35; color:var(--tx-2);
+                 display:flex; gap:0.8cqw; }
+.todo-notes li::before { content:"☐"; color:var(--orange-ac); font-weight:700; }
+
+/* ===== Verge-style segmented mosaic — a slide breaks into topic TILES instead
+   of one bullet column. Each tile: mono-uppercase kicker (.k) → short headline
+   (.h) → optional body (.b) → optional big number (.n). A .shot tile holds a
+   real screenshot with a dark caption rail. Set --accent on the .slide to tint
+   kickers / numbers / receipts. Grid columns are set per-slide on .mosaic. ===== */
+.mosaic { display:grid; grid-auto-rows:1fr; gap:1.1cqw; flex:1; margin-top:1.6cqw; }
+.mcol   { display:grid; grid-auto-rows:1fr; gap:1.1cqw; }
+.tile   { border:1px solid var(--ui); border-radius:var(--r-lg); padding:1.5cqw 1.7cqw; display:flex; flex-direction:column; overflow:hidden; }
+.tile .k { font-family:var(--f-mono); font-weight:700; font-size:1.05cqw; letter-spacing:0.14cqw; text-transform:uppercase; color:var(--accent,var(--blue-ac)); }
+.tile .h { font-family:var(--f-display); font-weight:700; font-size:1.75cqw; line-height:1.12; color:var(--tx); margin-top:0.7cqw; }
+.tile .b { font-family:var(--f-body); font-weight:400; font-size:1.25cqw; line-height:1.4; color:var(--tx-2); margin-top:0.6cqw; }
+.tile .n { font-family:var(--f-display); font-weight:700; font-size:2.9cqw; line-height:1; color:var(--accent,var(--blue-ac)); margin-top:auto; }
+.tile .n small { font-size:0.42em; font-weight:500; color:var(--tx-3); }
+.tile code { font-family:var(--f-mono); font-weight:700; font-size:0.92em; color:var(--tx); }
+.tile.shot { padding:0; border-top:0.5cqw solid var(--accent,var(--blue-ac)); position:relative; }
+.tile.shot img { flex:1; width:100%; object-fit:cover; object-position:top left; }
+.tile.shot .rail { font-family:var(--f-mono); font-weight:500; font-size:1.15cqw; letter-spacing:0.03cqw; color:#C7C9CE; background:#111417;
+                   padding:0.7cqw 1.4cqw; display:flex; align-items:center; justify-content:space-between; }
+.tile.shot .rail b { color:var(--accent,var(--blue-ac)); font-weight:700; }
+
+/* ===== Live embed — iframe a dashboard/report INTO the slide so presenting
+   never means hopping browser tabs. Fills the remaining slide height. ===== */
+.embed { position:relative; flex:1; margin-top:2cqw; border:1px solid var(--ui); border-top:0.5cqw solid var(--blue-ac); border-radius:var(--r-sm); overflow:hidden; background:var(--white); }
+.embed iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+/* ===== Dark mode — flip <html data-theme="dark">; theme.js keeps every slide
+   (standalone or inside the deck's iframes) in sync via localStorage/postMessage.
+   Same tokens, re-tuned: near-black canvas, brightened accents. ===== */
+[data-theme="dark"] {
+  --white:#121316;
+  --tx:#F4F5F7; --tx-2:#C7C9CE; --tx-3:#8E9096;
+  --ui:#2B2D33;
+  --blue:#5CA8FF;    --blue-ac:#5CA8FF;    --blue-tint:#0E2A4A;
+  --magenta:#FF6FB5; --magenta-ac:#FF6FB5; --magenta-tint:#3D1029;
+  --green:#3DDC84;   --green-ac:#3DDC84;   --green-tint:#0C2E1B;
+  --orange:#FFA24D;  --orange-ac:#FFA24D;  --orange-tint:#3A2510;
+  --purple:#B39CFF;  --purple-ac:#B39CFF;  --purple-tint:#241B42;
+  --paper:#1A1916;   --teal:#3FBDBD;       --teal-ac:#3FBDBD; --teal-tint:#0D2727;
+}
+[data-theme="dark"] .slide-page { background:#000; }
+[data-theme="dark"] .img-cap { background:var(--tx); color:#101214; }

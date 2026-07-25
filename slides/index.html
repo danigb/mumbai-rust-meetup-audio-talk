@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>You are not allowed to wait — Rust Mumbai</title>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="deck.css" />
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- 0 · CONFESSION / TITLE — script §0 -->
+  <section class="slide acc-blue" data-note="Hello everyone. A confession: everything here, you could ask an AI — faster, and in better English. But people come to a talk for a story. Four mistakes — I made every one of them. Several times each.">
+    <div class="safe center">
+      <div class="t-eyebrow">Rust Mumbai · real-time audio, in Rust</div>
+      <p class="statement" style="margin-top:1cqw">You are not allowed to wait</p>
+      <div style="margin-top:2.4cqw"><span data-lockup="1.6"></span></div>
+    </div>
+  </section>
+
+  <!-- 1 · CRIME SCENE — script §1 -->
+  <section class="slide acc-orange" data-note="'This is Rust. Eight lines. Four bugs.' then play the click.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">01 · the puzzle</div>
+        <h1 class="t-section">Crime scene</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">audio_callback.rs</span></div>
+        <span class="cl">fn audio_callback(output: &amp;mut [f32], state: &amp;Mutex&lt;Synth&gt;) {</span>
+        <span class="cl">    let mut buffer = Vec::with_capacity(output.len());</span>
+        <span class="cl">    let synth = state.lock().unwrap();</span>
+        <span class="cl">    println!("rendering {} frames", output.len());</span>
+        <span class="cl">    for _ in 0..output.len() {</span>
+        <span class="cl">        buffer.push(synth.next_sample());</span>
+        <span class="cl">    }</span>
+        <span class="cl">    output.copy_from_slice(&amp;buffer);</span>
+        <span class="cl">}</span>
+      </div>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">how many bugs do you see?</span></div>
+    </div>
+  </section>
+
+  <!-- 2 · WHO I AM — script §2 -->
+  <section class="slide acc-blue" data-note="Dream line first, one breath, no drama. Light, quick list. Land on 'written in Rust'.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">02 · who</div>
+        <h1 class="t-section">Dani — invideo</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div style="display:flex;gap:3cqw;align-items:center">
+        <div style="flex:1.05">
+          <p class="lead" style="max-width:46ch;margin-top:0">Audio software engineer — mostly on the video editor.</p>
+          <div class="chips" style="margin-top:1.4cqw">
+            <span class="chip">audio engine</span>
+            <span class="chip">audio analysis</span>
+            <span class="chip">DSP &amp; effects</span>
+            <span class="chip">resource management</span>
+            <span class="chip">multi-user protocol</span>
+            <span class="chip">perf optimization</span>
+            <span class="chip">ui (egui)</span>
+          </div>
+          <p class="statement" style="font-size:2.7cqw;margin-top:1.8cqw;max-width:26ch">The list is long — all of it interesting, at least to me. And all of it <span class="ac" style="--accent:var(--orange-ac)">written in Rust</span>.</p>
+        </div>
+        <div style="flex:1">
+          <img src="assets/timeline-editor.png" alt="InVideo editor — audio timeline and track mixer" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--ui);box-shadow:0 .8cqw 2.4cqw rgba(0,0,0,.22)" />
+        </div>
+      </div>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">one codebase · web · desktop · phones</span></div>
+    </div>
+  </section>
+
+  <!-- 3 · THE PLAN — script §3 -->
+  <section class="slide acc-blue" data-note="Roadmap. 'If we run out — you are not missing the point, just the bonus.'">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">03 · where we are going</div>
+        <h1 class="t-section">The plan</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="plan">
+        <div class="row"><span class="n">1</span><span>Digital audio</span></div>
+        <div class="row"><span class="n">2</span><span>The one rule</span></div>
+        <div class="row"><span class="n">3</span><span>The four things you cannot do</span></div>
+        <div class="row"><span class="n">4</span><span>Can Rust help?</span></div>
+        <hr />
+        <div class="row opt"><span class="n">5</span><span>One thing that still surprises me</span><span class="tag">if we have time</span></div>
+      </div>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">You are not allowed to wait</span></div>
+    </div>
+  </section>
+
+  <!-- 4 · FROM AIR TO NUMBERS — script §4 (v13: conversion only, reverse as bonus) -->
+  <section class="slide acc-blue" data-note="A mic membrane moves with the wave; measure it 48,000×/s; each measurement is a sample. Sound = a long list of numbers. Reverse trip is the bonus row. Bridge: all we do is generate or change the numbers.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">04 · for newcomers</div>
+        <h1 class="t-section">From air to numbers</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="flowrow">
+        <div class="box"><span class="bk">sound</span>a wave in the air ∿</div>
+        <span class="arrow">→<span class="lbl">pushes</span></span>
+        <div class="box"><span class="bk">microphone</span>a membrane</div>
+        <span class="arrow">→<span class="lbl">measure ×48,000/s</span></span>
+        <div class="box nums"><span class="bk">samples</span>0.31&nbsp; −0.12&nbsp; 0.44&nbsp; …</div>
+      </div>
+      <p class="statement" style="font-size:3.4cqw;margin-top:1.8cqw;max-width:30ch">Sound, in a computer, is a <span class="ac">long list of numbers</span>.</p>
+      <div class="flowrow" style="opacity:.48;margin-top:2cqw">
+        <span class="kick" style="align-self:center">and back:</span>
+        <div class="box nums" style="font-size:1.35cqw">0.31&nbsp; −0.12&nbsp; …</div>
+        <span class="arrow" style="font-size:2cqw">→<span class="lbl">speaker cone ×48,000/s</span></span>
+        <div class="box" style="font-size:1.6cqw">a wave ∿ → your ear</div>
+      </div>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">all we do is generate or change the numbers</span></div>
+    </div>
+  </section>
+
+  <!-- 5 · THE DEADLINE — script §5 -->
+  <section class="slide acc-orange" data-note="128 samples ÷ 48,000 = 2.67 ms. No retry. Late = the click.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">05 · the premise</div>
+        <h1 class="t-section">The deadline - the contract</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="flowrow">
+        <div class="box"><span class="bk">the OS</span>sound card</div>
+        <span class="arrow">→<span class="lbl">asks</span></span>
+        <div class="box"><span class="bk">you</span>your function</div>
+        <span class="arrow">→<span class="lbl">128 samples (web)</span></span>
+        <div class="box"><span class="bk">⟳ forever</span>and again</div>
+      </div>
+      <p class="statement" style="margin-top:1cqw">One block = <span class="ac">2.67&nbsp;ms</span>.<br />No retry. Late is a click.</p>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">128 samples ÷ 48,000 per second</span></div>
+    </div>
+  </section>
+
+  <!-- 5b · 🔴 DEMO TIME — hear a missed deadline (deadline-sine, optional live) -->
+  <section class="slide demo" data-note="Optional live. SPACE toggles dropped buffers: clean → crackle → clean. q quits. The callback reads one atomic — no alloc, no lock.">
+    <div class="safe center">
+      <div class="t-eyebrow">🔴 demo time</div>
+      <div class="demo-word">a missed deadline</div>
+      <div style="display:flex;gap:2cqw;margin-top:3cqw;align-items:stretch">
+        <div class="code" style="flex:1">
+          <div class="bar"><i></i><i></i><i></i><span class="fn">deadline-sine</span></div>
+          <span class="cl">cargo run -p deadline-sine --release</span>
+          <span class="cl cm"># SPACE toggle drops</span>
+          <span class="cl cm"># +/-  rate · q quit</span>
+        </div>
+        <div class="code" style="flex:1.5;font-size:1.25cqw">
+          <div class="bar"><i></i><i></i><i></i><span class="fn">the callback — reads one atomic, never locks</span></div>
+          <span class="cl">let drop_this = DROPPING.load(Relaxed) &amp;&amp; …;</span>
+          <span class="cl">for f in 0..frames {</span>
+          <span class="cl">    let s = phase.sin() * amp;</span>
+          <span class="cl">    phase += step;  <span class="cm">// advance even on a drop</span></span>
+          <span class="cl">    data[f] = if drop_this { 0.0 } else { s };</span>
+          <span class="cl">}   <span class="cm">// a dropped buffer = a whole quantum of silence</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · THE RULE — script §5 -->
+  <section class="slide acc-orange" data-note="Say it, then stop. Two seconds of silence.">
+    <div class="safe">
+      <div class="head"><div class="t-eyebrow">the one rule</div></div>
+      <div class="gap"></div>
+      <p class="statement">You are not allowed to</p>
+      <div class="mega">wait.</div>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">everything now is this sentence, pointed somewhere new</span></div>
+    </div>
+  </section>
+
+  <!-- 7 · …FOR THE ALLOCATOR — script §6 -->
+  <section class="slide acc-orange" data-note="Not slow. UNKNOWN. Allocate everything before the first sample.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">sin 1</div>
+        <h1 class="t-section">…for the allocator</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">audio_callback.rs</span></div>
+        <span class="cl dim">fn audio_callback(output: &amp;mut [f32], state: &amp;Mutex&lt;Synth&gt;) {</span>
+        <span class="cl hl">    let mut buffer = Vec::with_capacity(output.len());</span>
+        <span class="cl dim">    let synth = state.lock().unwrap();</span>
+        <span class="cl dim">    println!("rendering {} frames", output.len());</span>
+        <span class="cl dim">    for _ in 0..output.len() {</span>
+        <span class="cl dim">        buffer.push(synth.next_sample());</span>
+        <span class="cl dim">    }</span>
+        <span class="cl dim">    output.copy_from_slice(&amp;buffer);</span>
+        <span class="cl dim">}</span>
+      </div>
+      <p class="lead">The allocator has a lock inside. It may ask the kernel for pages. I do not know how long it takes — and I <b>cannot</b> know. Not slow. <span class="ac">Unknown.</span></p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">allocate everything before the first sample</span></div>
+    </div>
+  </section>
+
+  <!-- 8 · …FOR A LOCK — script §7 -->
+  <section class="slide acc-orange" data-note="The UI thread holds it while it draws. So: a lock-free queue.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">sin 2</div>
+        <h1 class="t-section">…for a lock</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">audio_callback.rs</span></div>
+        <span class="cl dim">fn audio_callback(output: &amp;mut [f32], state: &amp;Mutex&lt;Synth&gt;) {</span>
+        <span class="cl dim">    let mut buffer = Vec::with_capacity(output.len());</span>
+        <span class="cl hl">    let synth = state.lock().unwrap();</span>
+        <span class="cl dim">    println!("rendering {} frames", output.len());</span>
+        <span class="cl dim">    for _ in 0..output.len() {</span>
+        <span class="cl dim">        buffer.push(synth.next_sample());</span>
+        <span class="cl dim">    }</span>
+        <span class="cl dim">    output.copy_from_slice(&amp;buffer);</span>
+        <span class="cl dim">}</span>
+      </div>
+      <p class="lead">The UI thread wants this lock too — and holds it while it draws a window. I have 2.67 ms. It has 16. I lose. So instead: a <span class="ac">queue</span>, one writer, one reader, no lock.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">send messages, never block</span></div>
+    </div>
+  </section>
+
+  <!-- 9 · …FOR THE DISK — script §8 -->
+  <section class="slide acc-orange" data-note="println! is a syscall, it can block. No logging. Not one line.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">sin 3</div>
+        <h1 class="t-section">…for the disk</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">audio_callback.rs</span></div>
+        <span class="cl dim">fn audio_callback(output: &amp;mut [f32], state: &amp;Mutex&lt;Synth&gt;) {</span>
+        <span class="cl dim">    let mut buffer = Vec::with_capacity(output.len());</span>
+        <span class="cl dim">    let synth = state.lock().unwrap();</span>
+        <span class="cl hl">    println!("rendering {} frames", output.len());</span>
+        <span class="cl dim">    for _ in 0..output.len() {</span>
+        <span class="cl dim">        buffer.push(synth.next_sample());</span>
+        <span class="cl dim">    }</span>
+        <span class="cl dim">    output.copy_from_slice(&amp;buffer);</span>
+        <span class="cl dim">}</span>
+      </div>
+      <p class="lead"><code class="k">println!</code> writes to the terminal. That is a system call, and it can block. No logging in here. Not even one line — and it would be <span class="ac">375 lines every second</span>.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">no syscalls on the audio thread</span></div>
+    </div>
+  </section>
+
+  <!-- 10 · …FOR YOUR OWN CODE — script §8 -->
+  <section class="slide acc-orange" data-note="The 4th bug is the loop. Know its worst case. Survive the slowest block.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">sin 4</div>
+        <h1 class="t-section">…for your own code</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">audio_callback.rs</span></div>
+        <span class="cl dim">fn audio_callback(output: &amp;mut [f32], state: &amp;Mutex&lt;Synth&gt;) {</span>
+        <span class="cl dim">    let mut buffer = Vec::with_capacity(output.len());</span>
+        <span class="cl dim">    let synth = state.lock().unwrap();</span>
+        <span class="cl dim">    println!("rendering {} frames", output.len());</span>
+        <span class="cl hl">    for _ in 0..output.len() {</span>
+        <span class="cl hl">        buffer.push(synth.next_sample());</span>
+        <span class="cl hl">    }</span>
+        <span class="cl dim">    output.copy_from_slice(&amp;buffer);</span>
+        <span class="cl dim">}</span>
+      </div>
+      <p class="lead">Not a line — the loop. You must know its worst case. Average speed does not exist here. You survive the <span class="ac">slowest</span> block, every block.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">no unbounded work</span></div>
+    </div>
+  </section>
+
+  <!-- 11 · …FOR SMALL NUMBERS — script §8 (denormals) -->
+  <section class="slide acc-orange" data-note="Floats near zero → the CPU leaves its fast path: ×10, sometimes ×100. Audio decays — reverb tails, note ends. The quietest moment is the CPU spike. Fix: one CPU flag, round to zero.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">sin 4 · the trap</div>
+        <h1 class="t-section">…for small numbers</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">a denormal — very close to zero, but not zero</span></div>
+        <span class="cl">0.0000000000000000000000000000000000000001_f32</span>
+        <span class="cl cm">// the same multiply: ×10 slower. sometimes ×100.</span>
+      </div>
+      <p class="lead" style="max-width:70ch">When is audio close to zero? When a sound <b>decays</b> — a reverb tail, the end of a note. The quietest moment of the music is where the CPU spike is. The fix is one CPU flag: <span class="ac">round them to zero</span>. No compiler will ever warn you.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">denormal numbers · you have to know</span></div>
+    </div>
+  </section>
+
+  <!-- 12 · CAN THE COMPILER HELP? — script §10 -->
+  <section class="slide acc-blue" data-note="No, time can't be checked. But two of four are structure, not time.">
+    <div class="safe center">
+      <div class="t-eyebrow">10 · this is a Rust meeting</div>
+      <p class="statement" style="font-size:5cqw;margin-top:1cqw">Can the compiler<br />check <span class="ac" style="--accent:var(--blue-ac)">these rules?</span></p>
+      <p class="lead" style="max-width:56ch">No — the rule is about <b>time</b>, and a compiler cannot measure time. But two of the four are not about time. They are about <span class="ac">structure</span>. And structure is what a type system sees.</p>
+    </div>
+  </section>
+
+  <!-- 13 · cpal SIGNATURE — script §10 -->
+  <section class="slide acc-blue" data-note="Send + 'static ⇒ no borrow, no Rc ⇒ a queue. 'It pushed me to the right design.'">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">structure, not time</div>
+        <h1 class="t-section">…for a lock, checked</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">cpal — build_output_stream</span></div>
+        <span class="cl">pub fn build_output_stream&lt;D, E&gt;(</span>
+        <span class="cl">    &amp;self, config: &amp;StreamConfig, data_callback: D, ...</span>
+        <span class="cl">)</span>
+        <span class="cl">where</span>
+        <span class="cl hl">    D: FnMut(&amp;mut [f32], &amp;Info) + Send + 'static,</span>
+      </div>
+      <p class="lead"><code class="k">'static</code>: you cannot borrow your program. <code class="k">Send</code>: no <code class="k">Rc</code>. So you move it, or <code class="k">Arc</code> it — but not a <code class="k">Mutex</code>. You end up with a queue. <b>The compiler did not know this was audio. It pushed me to the right design anyway.</b></p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">the type pushes you off the lock</span></div>
+    </div>
+  </section>
+
+  <!-- 14 · …AND THE ALLOCATOR? — script §11 (live demo) -->
+  <section class="slide acc-orange" data-note="LIVE DEMO. cargo test green → paste vec![0.0f32; 128] → allocated 64 → delete → green.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">🔴 live</div>
+        <h1 class="t-section">…and the allocator?</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <p class="statement" style="font-size:3.4cqw">This one it <span class="ac">cannot</span> stop. So we <span class="ac">watch</span> for it.</p>
+      <div class="code" style="margin-top:1.4cqw">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">▸ cargo test — a counting allocator</span></div>
+        <span class="cl ok">test steady_state_render_is_alloc_free ... ok</span>
+        <span class="cl bad">// add one line:  let scratch = vec![0.0f32; 128];</span>
+        <span class="cl bad">panicked: steady-state render allocated 64 time(s)</span>
+      </div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">vec![0.0f32; 128] compiles — and ships as "sometimes it crackles"</span></div>
+    </div>
+  </section>
+
+  <!-- 14b · 🔴 DEMO TIME — the allocation gate (script §11, DEMO 2) -->
+  <section class="slide demo" data-note="Run green → paste the sabotage line into render() in src/lib.rs → red, 64 allocations → delete → green. Sabotage line is in the clipboard.">
+    <div class="safe center">
+      <div class="t-eyebrow">🔴 demo time</div>
+      <div class="demo-word">the allocation gate</div>
+      <div style="display:flex;gap:2cqw;margin-top:3cqw;align-items:stretch">
+        <div class="code" style="flex:1">
+          <div class="bar"><i></i><i></i><i></i><span class="fn">rt-alloc-gate</span></div>
+          <span class="cl">cargo test -p rt-alloc-gate</span>
+          <span class="cl bad">// paste into render():</span>
+          <span class="cl bad">let scratch = vec![0.0f32; 128];</span>
+          <span class="cl cm"># fallback, no editing:</span>
+          <span class="cl cm"># cargo test … --features sabotage</span>
+        </div>
+        <div class="code" style="flex:1.5;font-size:1.25cqw">
+          <div class="bar"><i></i><i></i><i></i><span class="fn">src/lib.rs — an allocator that counts</span></div>
+          <span class="cl">unsafe impl GlobalAlloc for Counting {</span>
+          <span class="cl">    unsafe fn alloc(&amp;self, layout: Layout) -&gt; *mut u8 {</span>
+          <span class="cl">        if ARMED.load(Relaxed) { ALLOCS.fetch_add(1, Relaxed); }</span>
+          <span class="cl">        System.alloc(layout)</span>
+          <span class="cl">    }</span>
+          <span class="cl">}</span>
+          <span class="cl">#[global_allocator]</span>
+          <span class="cl">static GATE: Counting = Counting;</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 · HELPS / ALONE — script §12 -->
+  <section class="slide acc-blue" data-note="Then the human beat: 'I once wrote unsafe impl Send … we know for sure.'">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">12 · the honest part</div>
+        <h1 class="t-section">What the compiler sees</h1>
+        <div class="rule"></div>
+      </div>
+      <div style="height:3.4cqw"></div>
+      <div class="cmp">
+        <div class="side help">
+          <h3>it helps</h3>
+          <ul>
+            <li><b>lock</b><span>the type pushes — the deadline forbids</span></li>
+            <li><b>allocation</b><span>a test can watch for it</span></li>
+          </ul>
+        </div>
+        <div class="side alone">
+          <h3>you are alone</h3>
+          <ul>
+            <li><b>disk</b><span>nothing checks it</span></li>
+            <li><b>worst case</b><span>only you know it</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="lead" style="max-width:70ch;margin-top:3.2cqw">I once wrote <code class="k">unsafe impl Send</code> on a type holding an <code class="k">Rc</code>, with a comment: <i>“we know for sure.”</i> It was true when I wrote it. Nothing was checking that it stayed true.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">the compiler catches what you let it catch</span></div>
+    </div>
+  </section>
+
+  <!-- 16 · SO WHAT IS LEFT? — script §13 (the turn, timer gag) -->
+  <section class="slide acc-magenta" data-note="The hinge. Pause two seconds. Then the gag: three things → I rehearsed with a timer → you get one.">
+    <div class="safe center">
+      <div class="t-eyebrow">the turn</div>
+      <p class="statement" style="font-size:5cqw;margin-top:1cqw">No allocating. No locking.<br />No waiting for anything.<br /><span class="ac">So what is left?</span></p>
+      <p class="lead" style="max-width:56ch">I wanted to show you <s>three things</s>&nbsp; <s>two things</s>&nbsp; <b>one thing</b> — the thing that surprised me most.</p>
+    </div>
+  </section>
+
+  <!-- 17 · A FILTER IS A DELAY — script §14 (the promised surprise) -->
+  <section class="slide acc-magenta" data-note="The promised surprise. A filter is a delay; a delay is a variable. 🔊 EQ demo, ~25 s.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">the surprise · 🔊 parametric-eq</div>
+        <h1 class="t-section">A filter is a delay</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span class="fn">biquad.rs — one line</span></div>
+        <span class="cl cm">// y[n] = b0·x[n] + b1·x[n-1] + b2·x[n-2] − a1·y[n-1] − a2·y[n-2]</span>
+        <span class="cl">let y = b0*x + b1*s[0] + b2*s[1] - a1*s[2] - a2*s[3];</span>
+      </div>
+      <p class="lead" style="max-width:70ch">Everything on the right has already happened. A filter does not look at frequencies — <span class="ac">a filter is a delay</span>: copies of the signal, shifted in time, scaled in volume. And a delay is just a variable. Five multiplies, four adds — one of these per band is the whole EQ.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">every tone control you have ever touched</span></div>
+    </div>
+  </section>
+
+  <!-- 17b · 🔴 DEMO TIME — comb-filter + parametric-eq (script §14, DEMO 3) -->
+  <section class="slide demo" data-note="comb-filter: noise + a 1 ms delayed copy = a pitched tone. Then parametric-eq: drag the low band down, the bass leaves.">
+    <div class="safe center">
+      <div class="t-eyebrow">🔴 demo time</div>
+      <div class="demo-word">delay in, tone out</div>
+      <div style="display:flex;gap:2cqw;margin-top:3cqw;align-items:stretch">
+        <div class="code" style="flex:1">
+          <div class="bar"><i></i><i></i><i></i><span class="fn">comb-filter · parametric-eq</span></div>
+          <span class="cl">cargo run -p comb-filter --release</span>
+          <span class="cl cm"># SPACE comb · +/- pitch · q quit</span>
+          <span class="cl">cargo run --release test.wav</span>
+          <span class="cl cm"># ↑ from ~/Code/daw/parametric-eq</span>
+        </div>
+        <div class="code" style="flex:1.5;font-size:1.25cqw">
+          <div class="bar"><i></i><i></i><i></i><span class="fn">noise + a delayed copy of itself</span></div>
+          <span class="cl">ring[widx] = n;  <span class="cm">// remember the present</span></span>
+          <span class="cl">let out = if comb {</span>
+          <span class="cl">    let ridx = (widx + MAX_DELAY - d) % MAX_DELAY;</span>
+          <span class="cl">    0.5 * (n + ring[ridx])  <span class="cm">// = a comb filter</span></span>
+          <span class="cl">} else { n };</span>
+          <span class="cl">widx = (widx + 1) % MAX_DELAY;</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 · CLOSE — script §16, SLIDE 20 -->
+  <section class="slide acc-orange" data-note="'That is the whole job. Five multiplies. Four adds. No waiting.' Then the final slide.">
+    <div class="safe center">
+      <div class="t-eyebrow">the close</div>
+      <p class="lead" style="font-size:2cqw;opacity:.75;margin:0">In most software, slow is a quality problem.</p>
+      <p class="statement" style="margin-top:.6cqw">In audio, <span class="ac">late is the same as wrong.</span></p>
+      <p class="lead" style="margin-top:2.2cqw;opacity:.8">You are not allowed to wait.</p>
+    </div>
+  </section>
+
+  <!-- 19 · FINAL — script §16, SLIDE 21. Stays on screen through applause + questions. -->
+  <section class="slide acc-magenta" data-note="Stays on screen through the applause and the questions — the last thing they read. Slides after this one are BONUS — advance only if there is time.">
+    <div class="safe center">
+      <p class="statement" style="margin-top:1cqw">The past is <span class="ac">free</span>.<br />You already have it.<br />Use it to change the <span class="ac">future</span>.</p>
+      <div style="margin-top:2.4cqw" class="kick">thank you</div>
+    </div>
+  </section>
+
+  <!-- BONUS · SURPRISE TWO — the other picture (only if there is time) -->
+  <section class="slide acc-magenta" data-note="BONUS — the second of the 'three things'. Same information — but 21 ms to compute, and I have 2.67.">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">bonus · surprise two · time ⇄ frequency</div>
+        <h1 class="t-section">The other picture</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="viz">
+        <div class="vizcard"><div class="vh">samples in time — the waveform</div><div class="wave" id="wave"></div></div>
+        <div class="vizcard"><div class="vh">frequencies — the spectrogram</div><div class="spec" id="spec"></div></div>
+      </div>
+      <p class="lead" style="max-width:72ch">The <span class="ac">same information</span> — keep the phases, and you can go from one to the other, and back, and lose <b>nothing</b>. But they answer different questions: samples are perfect for <b>playing</b> sound — and terrible for <b>understanding</b> it.</p>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">is there a C♯ in it? is someone speaking? the samples will not tell you</span></div>
+    </div>
+  </section>
+
+  <!-- BONUS · SURPRISE TWO, part 2 — how a machine hears -->
+  <section class="slide acc-blue" data-note="Whisper and most audio AI read the picture, not the samples. The picture needs ~21 ms of samples; I have 2.67 — so understanding happens before or after, never inside the callback. Bookend: 'I said you could ask an AI — this is what it sees.'">
+    <div class="safe">
+      <div class="head">
+        <div class="t-eyebrow">bonus · how a machine hears</div>
+        <h1 class="t-section">Understanding lives in frequency</h1>
+        <div class="rule"></div>
+      </div>
+      <div class="gap"></div>
+      <div class="flow" style="justify-content:center;gap:4cqw">
+        <div class="box" style="--accent:var(--blue-ac);max-width:28ch;font-size:1.7cqw"><span class="bk">to understand</span>MIR, Whisper, most audio AI — they read <b style="--accent:var(--blue-ac)">the picture</b>, with all the time they need.</div>
+        <div class="box" style="--accent:var(--orange-ac);max-width:28ch;font-size:1.7cqw"><span class="bk">to play</span>the engine reads <b style="--accent:var(--orange-ac)">the samples</b> — in 2.67 ms.</div>
+      </div>
+      <p class="lead" style="max-width:70ch;margin-top:1.6cqw">The picture needs ~<b>21 ms</b> of samples first — and the deadline gives me <b>2.67</b>. So understanding happens before, or after. Never inside the callback.</p>
+      <div class="gap"></div>
+      <div class="chrome"><span data-lockup="1.4"></span><span class="t-chrome">I said you could ask an AI — when the AI listens, this is what it sees</span></div>
+    </div>
+  </section>
+
+  <!-- BONUS · SURPRISE THREE — a sound that rises forever -->
+  <section class="slide acc-magenta" data-note="BONUS — the third of the 'three things'. Play ~15 s. A Shepard tone, rendered by my own Rust code.">
+    <div class="safe center">
+      <div class="t-eyebrow">bonus · surprise three</div>
+      <p class="statement" style="margin-top:1cqw">A sound that rises <span class="ac">forever</span></p>
+      <p class="lead" style="max-width:56ch">…and never gets higher. Rendered by my own Rust code. Your ears believe it anyway.</p>
+      <div style="margin-top:2cqw"><audio controls preload="auto" src="assets/shepard.wav"></audio></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="progress"></div>
+<div class="hud">1 / 21</div>
+<div class="helpbar">→ next · ← back · f full · d dark · o overview</div>
+
+<script src="theme.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
