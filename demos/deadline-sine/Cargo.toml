@@ -1,0 +1,11 @@
+[package]
+name = "deadline-sine"
+version = "0.1.0"
+edition = "2021"
+description = "Hear a missed deadline live: a 440 Hz sine that drops buffers on command (demo 5)."
+
+[dependencies]
+cpal = "0.18.1"
+crossterm = "0.29.0"
+hound = "3.5.1"
+# versions filled in by `cargo add` below

@@ -1,0 +1,11 @@
+[package]
+name = "comb-filter"
+version = "0.1.0"
+edition = "2021"
+description = "A delay is a filter: white noise + a delayed copy becomes a pitched tone (demo 4)."
+
+[dependencies]
+cpal = "0.18.1"
+crossterm = "0.29.0"
+hound = "3.5.1"
+# versions filled in by `cargo add` below

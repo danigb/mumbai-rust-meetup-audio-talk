@@ -1,0 +1,17 @@
+# Workspace for the talk demos — "You are not allowed to wait".
+# Each demo is its own independent crate; there are NO path dependencies
+# between them, so any crate builds and runs on its own.
+[workspace]
+resolver = "3"
+members = [
+    "rt-alloc-gate",   # demo 2 — a test that fails if the audio callback allocates
+    "deadline-sine",   # demo 5 — hear a missed deadline, live (440 Hz + dropped buffers)
+    "comb-filter",     # demo 4 — a delay IS a filter (white noise + a delayed copy)
+    "the-click",       # demo 1 — render the clean/glitch WAVs for the cold open
+    "shepard",         # bonus C — a sound that rises forever (Shepard–Risset glissando)
+]
+
+# Release profile tuned for the audio demos — smooth playback, no debug drag.
+[profile.release]
+opt-level = 3
+lto = "thin"

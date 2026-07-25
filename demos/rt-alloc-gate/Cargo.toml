@@ -1,0 +1,14 @@
+[package]
+name = "rt-alloc-gate"
+version = "0.1.0"
+edition = "2021"
+description = "A test that fails if the audio callback allocates (talk demo 2)."
+
+[features]
+# `cargo test --features sabotage` (or `cargo run --features sabotage`) adds one
+# Vec::new() to the render loop, so the gate turns red — the on-stage sabotage,
+# without editing code live.
+sabotage = []
+
+# std-only, on purpose: the whole thing must read on a single slide.
+[dependencies]

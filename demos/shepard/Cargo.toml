@@ -1,0 +1,10 @@
+[package]
+name = "shepard"
+version = "0.1.0"
+edition = "2021"
+description = "A sound that rises forever — the Shepard–Risset glissando (talk bonus C)."
+
+[dependencies]
+cpal = "0.18.1"
+crossterm = "0.29.0"
+hound = "3.5.1"

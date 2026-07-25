@@ -1,0 +1,8 @@
+[package]
+name = "the-click"
+version = "0.1.0"
+edition = "2021"
+description = "Render clean.wav + glitch.wav for the talk's cold open (demo 1)."
+
+[dependencies]
+hound = "3.5"
